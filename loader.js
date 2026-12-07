@@ -1,46 +1,24 @@
 
-/* =====================================================
-   SAHOU-AL | SMART YOUCAN LOADER
-   Store: youma54.youcan.store
-   Repository: Ftah-sahou/sahou-al-youcan-designs
-   Design: hocine4
-   ===================================================== */
+/*!
+ * SAHOU-AL | Open Source YouCan Loader
+ * Loads hocine4 CSS and JavaScript automatically.
+ * No store domain configuration required.
+ * License: MIT
+ */
 
 (function () {
   "use strict";
 
-  var CONFIG = {
-    store: "youma54.youcan.store",
-    design: "hocine4",
-    repository: "Ftah-sahou/sahou-al-youcan-designs",
-    branch: "main",
-    retries: 2,
-    timeout: 12000
-  };
+  var VERSION = "1.0.0";
+  var DESIGN = "hocine4";
 
-  var host = location.hostname.toLowerCase().replace(/^www\./, "");
-
-  if (host !== CONFIG.store) {
+  // Prevent loading the same design more than once.
+  if (window.__SAHOU_AL_LOADER__) {
+    console.info("[SAHOU-AL] Loader already initialized.");
     return;
   }
 
-  if (window.__SAHOU_AL_LOADER_STARTED__) {
-    return;
-  }
-
-  window.__SAHOU_AL_LOADER_STARTED__ = true;
-
-  var root =
-    "https://cdn.jsdelivr.net/gh/" +
-    CONFIG.repository +
-    "@" + CONFIG.branch + "/" +
-    CONFIG.design + "/";
-
-  var cdnFallback =
-    "https://fastly.jsdelivr.net/gh/" +
-    CONFIG.repository +
-    "@" + CONFIG.branch + "/" +
-    CONFIG.design + "/";
+  window.__SAHOU_AL_LOADER__ = true;
 
   function log(message, error) {
     if (error) {
@@ -50,94 +28,112 @@
     }
   }
 
-  function loadResource(type, file, callback) {
-    var urls = [root + file, cdnFallback + file];
-    var attempt = 0;
+  // Detect the URL of this loader automatically.
+  var loaderScript = document.currentScript;
 
-    function tryLoad() {
-      var url = urls[attempt > CONFIG.retries ? 1 : 0];
+  if (!loaderScript || !loaderScript.src) {
+    var scripts = document.getElementsByTagName("script");
 
-      if (attempt > CONFIG.retries + 1) {
-        log(file + " could not be loaded.");
-        callback(false);
+    for (var i = scripts.length - 1; i >= 0; i--) {
+      if (scripts[i].src && /loader\.js(?:\?|$)/i.test(scripts[i].src)) {
+        loaderScript = scripts[i];
+        break;
+      }
+    }
+  }
+
+  if (!loaderScript || !loaderScript.src) {
+    log("Cannot detect loader URL.");
+    return;
+  }
+
+  // Build asset URLs from the loader's own hosting location.
+  var baseURL;
+
+  try {
+    baseURL = new URL(DESIGN + "/", loaderScript.src).href;
+  } catch (error) {
+    log("Invalid hosting URL.", error);
+    return;
+  }
+
+  var cssURL = baseURL + "style.css";
+  var jsURL = baseURL + "script.js";
+
+  log("Starting " + DESIGN + " | Version " + VERSION);
+
+  // Load CSS without blocking the store.
+  function loadCSS() {
+    return new Promise(function (resolve) {
+      var existing = document.getElementById("sahou-al-hocine4-css");
+
+      if (existing) {
+        log("CSS already exists.");
+        resolve();
         return;
       }
 
-      var element;
+      var link = document.createElement("link");
 
-      if (type === "css") {
-        element = document.createElement("link");
-        element.rel = "stylesheet";
-        element.href = url + "?v=1.0.2";
-      } else {
-        element = document.createElement("script");
-        element.src = url + "?v=1.0.2";
-        element.async = false;
-      }
+      link.id = "sahou-al-hocine4-css";
+      link.rel = "stylesheet";
+      link.href = cssURL;
 
-      var finished = false;
-
-      var timer = setTimeout(function () {
-        finish(false);
-      }, CONFIG.timeout);
-
-      function finish(success) {
-        if (finished) return;
-        finished = true;
-        clearTimeout(timer);
-
-        if (success) {
-          log(file + " loaded successfully.");
-          callback(true);
-        } else {
-          if (element.parentNode) {
-            element.parentNode.removeChild(element);
-          }
-
-          attempt++;
-
-          log("Retrying " + file + " (" + attempt + ")");
-
-          setTimeout(tryLoad, 500);
-        }
-      }
-
-      element.onload = function () {
-        finish(true);
+      link.onload = function () {
+        log("CSS loaded successfully.");
+        resolve();
       };
 
-      element.onerror = function () {
-        finish(false);
+      link.onerror = function (error) {
+        log("CSS could not be loaded. Continuing anyway.", error);
+        resolve();
       };
 
-      (document.head || document.documentElement)
-        .appendChild(element);
-    }
-
-    tryLoad();
+      (document.head || document.documentElement).appendChild(link);
+    });
   }
 
-  window.SAHOU_AL = {
-    version: "1.0.2",
-    design: CONFIG.design,
-    status: "loading"
-  };
+  // Load JavaScript even if CSS loading fails.
+  function loadJS() {
+    return new Promise(function (resolve) {
+      var existing = document.getElementById("sahou-al-hocine4-js");
 
-  /* Load CSS first, then JavaScript */
-  loadResource("css", "style.css", function (cssLoaded) {
+      if (existing) {
+        log("JavaScript already exists.");
+        resolve();
+        return;
+      }
 
-    window.SAHOU_AL.cssLoaded = cssLoaded;
+      var script = document.createElement("script");
 
-    loadResource("js", "script.js", function (jsLoaded) {
+      script.id = "sahou-al-hocine4-js";
+      script.src = jsURL;
+      script.async = true;
 
-      window.SAHOU_AL.jsLoaded = jsLoaded;
-      window.SAHOU_AL.status =
-        cssLoaded && jsLoaded ? "loaded" : "partial";
+      script.onload = function () {
+        log("JavaScript loaded successfully.");
+        resolve();
+      };
 
-      log("Loader finished: " + window.SAHOU_AL.status);
+      script.onerror = function (error) {
+        log("JavaScript could not be loaded.", error);
+        resolve();
+      };
 
+      (document.head || document.documentElement).appendChild(script);
     });
+  }
 
-  });
+  // Run both loading steps safely.
+  loadCSS()
+    .then(function () {
+      return loadJS();
+    })
+    .then(function () {
+      log("Loader process completed.");
+    })
+    .catch(function (error) {
+      log("Unexpected loader error.", error);
+    });
 
 })();
