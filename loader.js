@@ -1,29 +1,6 @@
 /* Central loader - youcan-designs
    Zid client jdid: zid ster wahed f CLIENTS b domain dyal store -> design (hocine1..hocine4),
    men be3d purge: https://purge.jsdelivr.net/gh/james1937castro-rgb/youcan-designs@main/loader.js */
-/* Anti-inspect: kay7bes right-click w ikhtisarat dyal inspect, w kaytle3 message b English ila tfteh DevTools. */
-(function () {
-  var MSG = "<div style='font:20px sans-serif;text-align:center;padding:20vh 20px'>This page is not available.</div>";
-  var blocked = false;
-  function block() {
-    if (blocked) return;
-    blocked = true;
-    try { document.body.innerHTML = MSG; } catch (e) {}
-  }
-  document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-  document.addEventListener("keydown", function (e) {
-    var k = (e.key || "").toUpperCase();
-    var ctrl = e.ctrlKey || e.metaKey;
-    if (
-      e.key === "F12" ||
-      (ctrl && e.shiftKey && ["I", "J", "C", "K"].indexOf(k) > -1) ||
-      (ctrl && k === "U") ||
-      (ctrl && k === "S") ||
-      (e.metaKey && e.altKey && ["I", "J", "C", "U"].indexOf(k) > -1)
-    ) {
-      e.preventDefault();
-      block();
-    }
   });
   /* DevTools detection ghi f PC: f hatif (touch) ma kaynach, bach ma tbanch risala ghalta l clients. */
   var isTouch = ("ontouchstart" in window) || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
