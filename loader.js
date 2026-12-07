@@ -58,7 +58,7 @@
   var host = (window.location.hostname || "").toLowerCase();
   var design = CLIENTS[host] || CLIENTS[host.replace(/^www\./, "")] || CLIENTS["www." + host];
   if (!design) return;
-  var base = "https://cdn.jsdelivr.net/gh/james1937castro-rgb/youcan-designs@main/" + design + "/";
+  var base = "https://cdn.jsdelivr.net/gh/Ftah-sahou/sahou-al-youcan-designs@main/" + design + "/";
   var link = document.createElement("link");
   link.rel = "stylesheet";
   link.href = base + "style.css";
