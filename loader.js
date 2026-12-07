@@ -47,7 +47,7 @@
     "zahwastore.youcan.store": "hocine1",
     "zaidishoop.youcan.store": "hocine2",
     "kartistore.youcan.store": "hocine3",
-    "taghaossa.youcan.store": "hocine4",
+    "youma54.youcan.store": "hocine4",
     "daaykalestore.youcan.store": "hocine4",
     "nbeauty1.youcan.store": "hocine4", 
     "riadboutique.store": "hocine4",
